@@ -1,0 +1,3307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#060a12">
+  <title>Quantum Control</title>
+
+  <style>
+    
+
+
+    :root {
+      color-scheme: dark;
+      --bg: #060a12;
+      --bg-elevated: #0b1220;
+      --text: #eef5ff;
+      --muted: #8ea0ba;
+      --line: rgba(185, 214, 255, 0.14);
+      --line-strong: rgba(98, 229, 255, 0.36);
+      --glass: rgba(14, 23, 39, 0.68);
+      --glass-strong: rgba(11, 19, 34, 0.94);
+      --cyan: #62e5ff;
+      --cyan-deep: #14b8e6;
+      --blue: #5c85ff;
+      --violet: #a582ff;
+      --green: #5ce6ac;
+      --red: #ff6478;
+      --amber: #ffd175;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 14% 0%, rgba(44, 108, 194, 0.24), transparent 42%),
+        radial-gradient(ellipse at 88% 18%, rgba(102, 66, 188, 0.2), transparent 38%),
+        radial-gradient(ellipse at 50% 100%, rgba(20, 148, 172, 0.14), transparent 44%),
+        var(--bg);
+      font: 14px/1.35 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(98, 229, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(98, 229, 255, 0.025) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button,
+    button * {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+    }
+
+    button {
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    
+
+
+    @media (orientation: landscape) {
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: manipulation;
+      }
+    }
+
+    @media (orientation: portrait) {
+      body.force-landscape {
+        position: fixed;
+        top: 0;
+        left: 100vw;
+        width: 100vh;
+        width: 100dvh;
+        height: 100vw;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: manipulation;
+        transform: rotate(90deg);
+        transform-origin: top left;
+      }
+    }
+
+    
+
+
+    .rotate-prompt {
+      display: none;
+      position: fixed;
+      z-index: 60;
+      inset: 0;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(98, 229, 255, 0.16), transparent 58%),
+        radial-gradient(circle at 50% 85%, rgba(92, 133, 255, 0.14), transparent 55%),
+        var(--bg);
+    }
+
+    @media (orientation: portrait) and (max-width: 719px) {
+      body:not(.force-landscape) .rotate-prompt {
+        display: flex;
+      }
+    }
+
+    .rotate-card {
+      width: min(100%, 360px);
+      padding: 24px 20px;
+      border: 1px solid rgba(98, 229, 255, 0.28);
+      border-radius: 26px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015) 50%),
+        rgba(12, 20, 35, 0.88);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        0 24px 60px rgba(0, 0, 0, 0.68),
+        0 0 32px rgba(98, 229, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .rotate-graphic {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(98, 229, 255, 0.3);
+      border-radius: 20px;
+      background: radial-gradient(circle, rgba(98, 229, 255, 0.15), rgba(8, 15, 28, 0.85));
+      box-shadow: 0 0 24px rgba(98, 229, 255, 0.2);
+    }
+
+    .rotate-graphic svg {
+      width: 36px;
+      height: 36px;
+      color: var(--cyan);
+      filter: drop-shadow(0 0 8px rgba(98, 229, 255, 0.55));
+      animation: spinHint 2.6s ease-in-out infinite;
+    }
+
+    @keyframes spinHint {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 72% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .rotate-prompt h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .rotate-prompt p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .rotate-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .rotate-cta {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid rgba(145, 242, 255, 0.78);
+      border-radius: 15px;
+      color: #04131d;
+      background: linear-gradient(135deg, #7ef2ff 0%, #64a6ff 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 10px 26px rgba(68, 178, 255, 0.34);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      transition: transform 0.12s ease, filter 0.14s ease;
+    }
+
+    .rotate-cta:active {
+      transform: scale(0.96);
+      filter: brightness(1.1);
+    }
+
+    .rotate-cta svg,
+    .rotate-secondary svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+    }
+
+    .rotate-secondary {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(185, 214, 255, 0.22);
+      border-radius: 13px;
+      color: var(--text);
+      background: rgba(18, 30, 52, 0.75);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: transform 0.12s ease, border-color 0.14s ease;
+    }
+
+    .rotate-secondary:active {
+      transform: scale(0.96);
+      border-color: var(--cyan);
+    }
+
+    .rotate-hint {
+      min-height: 16px;
+      margin: 10px 0 0;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    
+
+
+    .topbar {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      justify-self: start;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(128, 211, 255, 0.28);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(45, 95, 154, 0.44), rgba(64, 49, 119, 0.34));
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        0 4px 14px rgba(25, 120, 255, 0.18);
+    }
+
+    .brand-mark svg {
+      width: 26px;
+      height: 26px;
+      filter: drop-shadow(0 0 6px rgba(56, 184, 255, 0.5));
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-copy small {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .telemetry-island {
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(8px, 1.4vw, 16px);
+      padding: 4px clamp(11px, 1.6vw, 18px);
+      border: 1px solid rgba(98, 229, 255, 0.3);
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01)),
+        rgba(5, 10, 19, 0.88);
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.5),
+        0 0 16px rgba(98, 229, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .island-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      white-space: nowrap;
+    }
+
+    .island-item span {
+      color: var(--muted);
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .island-item b {
+      color: var(--text);
+      font-size: clamp(12px, 1.35vw, 14.5px);
+      font-weight: 800;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .island-item.is-ambient b {
+      color: var(--cyan);
+    }
+
+    .island-item.is-object b {
+      color: var(--amber);
+    }
+
+    .island-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(185, 214, 255, 0.16);
+      flex: 0 0 1px;
+    }
+
+    .topbar-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .connection {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .connection::before {
+      width: 6px;
+      height: 6px;
+      content: "";
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .connection.online {
+      color: var(--green);
+      background: rgba(40, 160, 111, 0.12);
+    }
+
+    .connection.offline {
+      color: #ff8591;
+      background: rgba(207, 61, 87, 0.12);
+    }
+
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-button:hover {
+      border-color: rgba(98, 229, 255, 0.45);
+      background: rgba(78, 131, 190, 0.2);
+    }
+
+    .icon-button:active {
+      transform: scale(0.91);
+    }
+
+    .icon-button.is-fullscreen {
+      border-color: rgba(98, 229, 255, 0.55);
+      color: var(--cyan);
+      background: rgba(98, 229, 255, 0.15);
+      box-shadow: 0 0 12px rgba(98, 229, 255, 0.22);
+    }
+
+    .icon-button svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    
+
+
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+      display: grid;
+      grid-template-columns: minmax(145px, 0.78fr) minmax(0, 1.55fr) minmax(145px, 0.78fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .glass-card {
+      position: relative;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      padding: 10px 12px;
+      border: 1px solid rgba(185, 214, 255, 0.16);
+      border-radius: 18px;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.015) 45%),
+        var(--glass);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-card::before {
+      position: absolute;
+      top: 0;
+      left: 14%;
+      width: 52%;
+      height: 1px;
+      content: "";
+      background: linear-gradient(90deg, transparent, rgba(98, 229, 255, 0.45), transparent);
+      pointer-events: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 24px;
+    }
+
+    .card-title {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .card-title svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+      color: var(--cyan);
+      filter: drop-shadow(0 0 6px rgba(98, 229, 255, 0.38));
+    }
+
+    .sub-pill {
+      padding: 3px 9px;
+      border: 1px solid rgba(185, 214, 255, 0.16);
+      border-radius: 999px;
+      background: rgba(5, 11, 22, 0.58);
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    
+
+
+    .drive-card,
+    .turn-card {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .center-stack {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .pwm-card {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 7px;
+      height: auto;
+      min-height: 124px;
+    }
+
+    .center-stack .arm-card {
+      height: 100%;
+    }
+
+    .motion-state {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .motion-state span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border: 1px solid rgba(185, 214, 255, 0.18);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(4, 10, 20, 0.62);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .motion-state span::before {
+      width: 6px;
+      height: 6px;
+      content: "";
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .motion-state.moving span {
+      color: var(--cyan);
+      border-color: rgba(98, 229, 255, 0.52);
+      background: rgba(24, 134, 178, 0.22);
+      box-shadow: 0 0 14px rgba(98, 229, 255, 0.24);
+    }
+
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid rgba(98, 229, 255, 0.14);
+      background:
+        radial-gradient(circle at center, rgba(98, 229, 255, 0.06) 0%, rgba(5, 10, 20, 0.68) 75%);
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .vertical-pad {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .vertical-pad [data-direction="FORWARD"],
+    .vertical-pad [data-direction="BACKWARD"] {
+      grid-column: 1;
+    }
+
+    .turn-pad {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .turn-pad button {
+      min-height: 0;
+      border-radius: 22px;
+    }
+
+    .pad button {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 1px solid rgba(185, 214, 255, 0.22);
+      border-radius: 14px;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, rgba(35, 53, 84, 0.95) 0%, rgba(13, 22, 38, 0.98) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.45),
+        0 5px 12px rgba(0, 0, 0, 0.45);
+      font-size: clamp(11px, 1.25vw, 13.5px);
+      font-weight: 850;
+      letter-spacing: 0.06em;
+      touch-action: none;
+      transition:
+        transform 0.09s cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-color 0.12s ease,
+        background 0.12s ease,
+        box-shadow 0.12s ease;
+    }
+
+    .pad button[data-direction="FORWARD"] {
+      border-radius: 18px 18px 11px 11px;
+    }
+
+    .pad button[data-direction="LEFT"] {
+      border-radius: 18px 11px 11px 18px;
+    }
+
+    .pad button[data-direction="RIGHT"] {
+      border-radius: 11px 18px 18px 11px;
+    }
+
+    .pad button[data-direction="BACKWARD"] {
+      border-radius: 11px 11px 18px 18px;
+    }
+
+    .vertical-pad [data-direction="FORWARD"] {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .vertical-pad [data-direction="BACKWARD"] {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .pad button svg {
+      width: clamp(22px, 2.5vw, 26px);
+      height: clamp(22px, 2.5vw, 26px);
+      color: var(--cyan);
+      filter: drop-shadow(0 0 7px rgba(98, 229, 255, 0.55));
+      transition: transform 0.1s ease, color 0.1s ease;
+    }
+
+    .pad button .move-label {
+      line-height: 1;
+    }
+
+    .pad button:active,
+    .pad button.pressed {
+      transform: scale(0.94);
+      border-color: var(--cyan);
+      background:
+        linear-gradient(180deg, rgba(44, 168, 212, 0.48) 0%, rgba(24, 96, 148, 0.56) 100%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.32),
+        0 0 20px rgba(98, 229, 255, 0.55),
+        0 0 0 2px rgba(98, 229, 255, 0.25);
+    }
+
+    .pad button:active svg,
+    .pad button.pressed svg {
+      color: #ffffff;
+      filter: drop-shadow(0 0 10px rgba(98, 229, 255, 0.95));
+    }
+
+    .pwm-card .stop-button {
+      min-width: 38px;
+      min-height: 30px;
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid rgba(255, 100, 120, 0.55);
+      border-radius: 10px;
+      color: #ffd0d6;
+      background:
+        linear-gradient(180deg, rgba(136, 28, 48, 0.94) 0%, rgba(58, 14, 25, 0.98) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 195, 205, 0.28),
+        0 0 18px rgba(255, 100, 120, 0.18);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: 0.04em;
+      touch-action: none;
+    }
+
+    .pwm-card .stop-button svg {
+      width: 15px;
+      height: 15px;
+      color: #ff7a8b;
+      filter: drop-shadow(0 0 8px rgba(255, 100, 120, 0.8));
+    }
+
+    .pwm-card .stop-button:active,
+    .pwm-card .stop-button.pressed {
+      transform: scale(0.94);
+      border-color: var(--red);
+      background: linear-gradient(180deg, rgba(235, 68, 92, 0.76) 0%, rgba(128, 22, 38, 0.98) 100%);
+      box-shadow: 0 0 24px rgba(255, 100, 120, 0.55);
+    }
+
+    .pad button.stop-button {
+      border-radius: 15px;
+      border-color: rgba(255, 100, 120, 0.55);
+      color: #ffd0d6;
+      background:
+        linear-gradient(180deg, rgba(136, 28, 48, 0.94) 0%, rgba(58, 14, 25, 0.98) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 195, 205, 0.28),
+        0 0 18px rgba(255, 100, 120, 0.28),
+        0 5px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .pad button.stop-button svg {
+      color: #ff7a8b;
+      filter: drop-shadow(0 0 8px rgba(255, 100, 120, 0.8));
+    }
+
+    .pad button.stop-button:active,
+    .pad button.stop-button.pressed {
+      transform: scale(0.94);
+      border-color: var(--red);
+      background:
+        linear-gradient(180deg, rgba(235, 68, 92, 0.76) 0%, rgba(128, 22, 38, 0.98) 100%);
+      box-shadow:
+        0 0 24px rgba(255, 100, 120, 0.72),
+        0 0 0 2px rgba(255, 100, 120, 0.36);
+    }
+
+    
+
+
+    .pwm-deck {
+      background: rgba(6, 12, 22, 0.6);
+      border: 1px solid rgba(98, 229, 255, 0.22);
+      border-radius: 15px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .pwm-deck-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pwm-title {
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 850;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pwm-presets {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pwm-preset-btn {
+      min-height: 28px;
+      padding: 4px 11px;
+      border: 1px solid rgba(185, 214, 255, 0.2);
+      border-radius: 9px;
+      background: rgba(16, 27, 46, 0.88);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 850;
+      letter-spacing: 0.05em;
+      transition: all 0.12s ease;
+    }
+
+    .pwm-preset-btn:hover {
+      border-color: rgba(98, 229, 255, 0.45);
+      color: var(--text);
+    }
+
+    .pwm-preset-btn:active {
+      transform: scale(0.93);
+    }
+
+    .pwm-preset-btn.active {
+      border-color: var(--cyan);
+      background: rgba(98, 229, 255, 0.22);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(98, 229, 255, 0.25);
+    }
+
+    .pwm-readout-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border: 1px solid rgba(98, 229, 255, 0.3);
+      border-radius: 10px;
+      background: rgba(3, 8, 16, 0.78);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .number-input {
+      width: 44px;
+      min-height: 22px;
+      padding: 1px 3px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--cyan);
+      background: rgba(98, 229, 255, 0.12);
+      font-size: 12.5px;
+      font-weight: 850;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .number-input:focus {
+      border-color: var(--cyan);
+      background: rgba(4, 12, 24, 0.96);
+    }
+
+    .number-input::-webkit-inner-spin-button,
+    .number-input::-webkit-outer-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
+
+    .pwm-readout-pill output {
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .pwm-deck-bottom {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .pwm-step-btn {
+      min-width: 50px;
+      height: 34px;
+      padding: 0 9px;
+      border: 1px solid rgba(185, 214, 255, 0.22);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(32, 50, 78, 0.94), rgba(13, 21, 36, 0.98));
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .pwm-step-btn:active {
+      transform: scale(0.92);
+      border-color: var(--cyan);
+      background: rgba(98, 229, 255, 0.24);
+      color: var(--cyan);
+    }
+
+    input[type="range"].pwm-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 9px;
+      margin: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(98, 229, 255, 0.28);
+      background: linear-gradient(
+        90deg,
+        #3b82f6 0%,
+        #62e5ff var(--pwm-pct, 58%),
+        rgba(148, 175, 220, 0.16) var(--pwm-pct, 58%),
+        rgba(148, 175, 220, 0.16) 100%
+      );
+      cursor: pointer;
+      touch-action: pan-x;
+    }
+
+    input[type="range"].pwm-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #9beeff 55%, #18b6e6 100%);
+      border: 2px solid #ffffff;
+      box-shadow:
+        0 0 12px rgba(98, 229, 255, 0.9),
+        0 2px 6px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"].pwm-slider::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].pwm-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #9beeff 55%, #18b6e6 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(98, 229, 255, 0.9);
+      cursor: pointer;
+    }
+
+    input[type="range"].servo-angle-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 9px;
+      margin: 8px 0;
+      border-radius: 999px;
+      border: 1px solid rgba(98, 229, 255, 0.28);
+      background: linear-gradient(90deg, #3b82f6 0%, #62e5ff var(--slider-pct, 50%), rgba(148,175,220,.16) var(--slider-pct, 50%), rgba(148,175,220,.16) 100%);
+      cursor: pointer;
+      touch-action: pan-x;
+    }
+    input[type="range"].servo-angle-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff 0%, #9beeff 55%, #18b6e6 100%);
+      box-shadow: 0 0 12px rgba(98,229,255,.9), 0 2px 6px rgba(0,0,0,.65);
+    }
+    input[type="range"].servo-angle-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff 0%, #9beeff 55%, #18b6e6 100%);
+      box-shadow: 0 0 12px rgba(98,229,255,.9);
+    }
+
+    
+
+
+    .arm-card {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .servo-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      gap: 10px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .servo-module {
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      padding: clamp(9px, 1.2vw, 15px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 6px;
+      border: 1px solid rgba(185, 214, 255, 0.15);
+      border-radius: 16px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)),
+        rgba(6, 12, 23, 0.56);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .servo-module-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 3px;
+    }
+
+    .servo-module-head h3 {
+      margin: 0;
+      font-size: clamp(12.5px, 1.35vw, 15px);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .servo-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid rgba(98, 229, 255, 0.26);
+      border-radius: 999px;
+      background: rgba(98, 229, 255, 0.09);
+      color: var(--cyan);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+    }
+
+    .servo-readout-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .servo-value {
+      display: block;
+      color: var(--cyan);
+      font-size: clamp(26px, 3.4vw, 42px);
+      font-weight: 850;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px rgba(98, 229, 255, 0.38);
+    }
+
+    .servo-meter {
+      width: min(100%, 130px);
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 175, 220, 0.15);
+      border: 1px solid rgba(185, 214, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .servo-meter-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      box-shadow: 0 0 10px rgba(98, 229, 255, 0.65);
+      transition: width 0.18s ease-out;
+    }
+
+    .servo-angle-slider {
+      width: 100%;
+      min-height: 42px;
+      margin: 2px 0;
+      accent-color: var(--cyan);
+      touch-action: none;
+    }
+
+    .servo-angle-limits {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .temperature-chart-wrap { position: relative; width: 100%; height: 260px; margin-top: 10px; }
+    .chart-current { color: var(--amber); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 800; }
+    #mlxTemperatureChart { display: block; width: 100%; height: 100%; }
+    .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 12px; pointer-events: none; }
+    .chart-empty[hidden] { display: none; }
+
+    .servo-action-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: clamp(50px, 13vh, 76px);
+      padding: 8px 6px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid rgba(185, 214, 255, 0.22);
+      border-radius: 14px;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, rgba(34, 52, 82, 0.95), rgba(14, 22, 38, 0.98));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.42),
+        0 5px 12px rgba(0, 0, 0, 0.35);
+      font-size: clamp(11.5px, 1.25vw, 14px);
+      font-weight: 850;
+      letter-spacing: 0.04em;
+      touch-action: none;
+      transition: transform 0.09s ease, border-color 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn svg {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 19px;
+    }
+
+    .btn:hover {
+      border-color: rgba(98, 229, 255, 0.45);
+    }
+
+    .btn:active,
+    .btn.pressed {
+      transform: scale(0.94);
+      filter: brightness(1.18);
+    }
+
+    .btn.arm-up {
+      border-color: rgba(98, 229, 255, 0.36);
+    }
+
+    .btn.primary {
+      border-color: rgba(98, 229, 255, 0.72);
+      color: #04131d;
+      background: linear-gradient(135deg, #78f2ff 0%, #64a6ff 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 7px 20px rgba(68, 178, 255, 0.32);
+    }
+
+    
+
+
+    @media (orientation: landscape) and (max-height: 412px) {
+      .topbar {
+        padding: 4px max(10px, env(safe-area-inset-right, 0px)) 4px max(10px, env(safe-area-inset-left, 0px));
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        flex-basis: 30px;
+        border-radius: 9px;
+      }
+
+      .brand-mark svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .brand-copy small {
+        display: none;
+      }
+
+      .telemetry-island {
+        padding: 3px 12px;
+        gap: 10px;
+      }
+
+      .island-divider {
+        height: 16px;
+      }
+
+      .icon-button {
+        width: 30px;
+        height: 30px;
+        flex-basis: 30px;
+        border-radius: 9px;
+      }
+
+      main {
+        padding: 0 max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px));
+        gap: 8px;
+      }
+
+      .glass-card {
+        padding: 8px 10px;
+        border-radius: 15px;
+      }
+
+      .drive-card,
+      .turn-card,
+      .arm-card {
+        gap: 5px;
+      }
+
+      .center-stack { gap: 7px; }
+      .pwm-card { min-height: 104px; }
+
+      .pad {
+        padding: 4px;
+        gap: 5px;
+      }
+
+      .pad button {
+        flex-direction: row;
+        gap: 5px;
+        border-radius: 11px;
+        font-size: 11px;
+      }
+
+      .pad button svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .pwm-deck {
+        padding: 5px 9px;
+        gap: 4px;
+        border-radius: 12px;
+      }
+
+      .pwm-preset-btn {
+        min-height: 24px;
+        padding: 2px 9px;
+        font-size: 10px;
+      }
+
+      .pwm-step-btn {
+        height: 28px;
+        min-width: 44px;
+      }
+
+      .servo-module {
+        padding: 7px 9px;
+        border-radius: 13px;
+        gap: 4px;
+      }
+
+      .servo-value {
+        font-size: clamp(22px, 3vw, 32px);
+      }
+
+      .btn {
+        min-height: 46px;
+        padding: 6px 5px;
+        font-size: 11.5px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-width: 740px) {
+      main {
+        grid-template-columns: minmax(105px, 0.78fr) minmax(0, 1.45fr) minmax(105px, 0.78fr);
+        gap: 6px;
+        padding-right: max(7px, env(safe-area-inset-right, 0px));
+        padding-left: max(7px, env(safe-area-inset-left, 0px));
+      }
+
+      .glass-card { padding: 7px; }
+      .card-title { font-size: 11.5px; }
+      .center-stack { gap: 6px; }
+      .servo-controls { gap: 5px; }
+      .servo-module { padding: 6px; }
+      .srv-row { gap: 4px; }
+      .srv-step { width: 25px; min-width: 25px; }
+
+      .brand-copy h1 {
+        font-size: 12.5px;
+      }
+
+      .telemetry-island {
+        padding: 3px 9px;
+        gap: 7px;
+      }
+
+      .island-item span {
+        font-size: 8px;
+      }
+
+      .island-item b {
+        font-size: 11.5px;
+      }
+
+      .connection {
+        padding: 4px 7px;
+        font-size: 10px;
+      }
+    }
+
+    
+
+
+    dialog {
+      width: min(490px, calc(100vw - 24px));
+      max-height: min(740px, calc(100dvh - 24px));
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      border: 1px solid rgba(98, 229, 255, 0.3);
+      border-radius: 22px;
+      color: var(--text);
+      background: var(--glass-strong);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    dialog::backdrop {
+      background: rgba(2, 6, 14, 0.76);
+      backdrop-filter: blur(5px);
+    }
+
+    .dialog-header {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(11, 18, 32, 0.96);
+    }
+
+    .dialog-header h2 {
+      flex: 1;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .settings-content {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .settings-content .glass-card {
+      height: auto;
+    }
+
+    .status-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .status-section-head h3,
+    .settings-group h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+
+    .status-section-head h3 {
+      margin-bottom: 0;
+    }
+
+    .status-section-head .btn {
+      width: auto;
+      min-width: 76px;
+      min-height: 34px;
+      flex-direction: row;
+      padding: 5px 14px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .status-item {
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(6, 12, 22, 0.55);
+    }
+
+    .status-item small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .status-item b {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .sd-progress-track {
+      height: 8px;
+      margin-top: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(98, 229, 255, 0.2);
+      border-radius: 999px;
+      background: rgba(4, 10, 20, 0.8);
+    }
+
+    .sd-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #40a9ff, #62e5ff);
+      box-shadow: 0 0 12px rgba(98, 229, 255, 0.45);
+      transition: width 0.2s linear;
+    }
+
+    .sd-progress-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ready {
+      color: var(--green);
+    }
+
+    .not-ready {
+      color: var(--red);
+    }
+
+    .slider-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .settings-group .number-input {
+      width: 68px;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      background: rgba(4, 10, 19, 0.7);
+      color: var(--text);
+    }
+    .servo-limit-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+    .servo-limit-grid label { display:grid; gap:5px; color:var(--muted); font-size:11px; }
+    .settings-group .servo-limit-grid .number-input { width:100%; min-height:38px; }
+    @media (max-width:420px) { .servo-limit-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+    .settings-group input[type="range"] {
+      width: 100%;
+      height: 32px;
+      margin: 6px 0 0;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    input[type="url"] {
+      width: 100%;
+      min-height: 40px;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--text);
+      background: rgba(4, 10, 19, 0.7);
+    }
+
+    .small-note {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .settings-message {
+      min-height: 16px;
+      color: var(--cyan);
+      font-size: 11px;
+    }
+
+    .settings-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .settings-actions .btn {
+      min-height: 42px;
+      flex-direction: row;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    
+    .servo-slider-control { display: grid; gap: 8px; }
+    .srv-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+    .srv-slider { position: relative; height: 34px; --p: 0.5; }
+    .srv-ticks {
+      position: absolute; left: 17px; right: 17px; top: 50%; height: 22px; transform: translateY(-50%);
+      pointer-events: none; opacity: .75;
+      background:
+        repeating-linear-gradient(90deg, rgba(185,214,255,.34) 0 1px, transparent 1px 10%) 0 100% / 100% 6px no-repeat;
+    }
+    .srv-ticks::after { content: ""; position: absolute; right: 0; bottom: 0; width: 1px; height: 6px; background: rgba(185,214,255,.34); }
+    .srv-slider input[type="range"].servo-angle-slider {
+      -webkit-appearance: none; appearance: none; position: relative; z-index: 1;
+      display: block; width: 100%; height: 34px; min-height: 34px; margin: 0; padding: 0;
+      border: 0; border-radius: 0; cursor: pointer; touch-action: none; outline: none;
+      background:
+        linear-gradient(90deg, #3b82f6 0, #62e5ff calc(17px + (100% - 34px) * var(--p)),
+          rgba(148,175,220,.16) calc(17px + (100% - 34px) * var(--p)), rgba(148,175,220,.16) 100%)
+        center / 100% 12px no-repeat;
+      -webkit-mask: linear-gradient(#000 0 0);
+      filter: drop-shadow(0 0 6px rgba(98,229,255,.28));
+    }
+    .srv-slider input[type="range"].servo-angle-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.92);
+      background: radial-gradient(circle at 50% 50%, #0b1a2c 0 22%, transparent 24%),
+                  radial-gradient(circle at 35% 30%, #fff 0%, #9beeff 50%, #18b6e6 100%);
+      box-shadow: 0 0 0 5px rgba(98,229,255,.14), 0 0 16px rgba(98,229,255,.85), 0 3px 8px rgba(0,0,0,.6);
+      transition: transform .1s ease, box-shadow .1s ease;
+    }
+    .srv-slider input[type="range"].servo-angle-slider:active::-webkit-slider-thumb {
+      transform: scale(1.1);
+      box-shadow: 0 0 0 8px rgba(98,229,255,.2), 0 0 22px rgba(98,229,255,1), 0 3px 8px rgba(0,0,0,.6);
+    }
+    .srv-slider input[type="range"].servo-angle-slider::-moz-range-track { height: 12px; border-radius: 999px; background: rgba(148,175,220,.16); }
+    .srv-slider input[type="range"].servo-angle-slider::-moz-range-progress { height: 12px; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #62e5ff); }
+    .srv-slider input[type="range"].servo-angle-slider::-moz-range-thumb {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff;
+      background: radial-gradient(circle at 35% 30%, #fff 0%, #9beeff 50%, #18b6e6 100%);
+      box-shadow: 0 0 0 5px rgba(98,229,255,.14), 0 0 16px rgba(98,229,255,.85);
+    }
+    .srv-step {
+      width: 40px; height: 40px; display: grid; place-items: center; padding: 0;
+      border: 1px solid rgba(185,214,255,.24); border-radius: 50%;
+      background: linear-gradient(180deg, rgba(34,52,82,.95), rgba(14,22,38,.98));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 10px rgba(0,0,0,.4);
+      font-size: 20px; font-weight: 800; line-height: 1; color: var(--text); touch-action: none;
+      transition: transform .09s ease, border-color .12s ease, color .12s ease;
+    }
+    .srv-step:active { transform: scale(.9); border-color: var(--cyan); color: var(--cyan); }
+    .servo-angle-limits { padding: 0 52px; }
+
+    
+    .head-right { display: inline-flex; align-items: center; gap: 6px; }
+    .mode-chip {
+      padding: 3px 10px; border: 1px solid rgba(185,214,255,.24); border-radius: 999px;
+      background: rgba(4,10,20,.62); color: var(--muted);
+      font-size: 10px; font-weight: 800; letter-spacing: .06em; touch-action: manipulation;
+    }
+    .mode-chip.latch { color: var(--amber); border-color: rgba(255,209,117,.55); background: rgba(255,209,117,.1); }
+    .pad button { touch-action: none; }
+  
+    
+    .island-item.is-garuda b { color: #9fb4d6; }
+    .island-item.is-garuda.ok b { color: #7dffb0; }
+    .island-item.is-garuda.bad b { color: #ff8c8c; }
+    .island-item.is-garuda.wait b { color: #ffd37a; }
+      .mode-chip.is-on { color: #7dffb0; border-color: rgba(125,255,176,.55); background: rgba(40,200,110,.16); }
+  </style>
+</head>
+
+<body>
+  
+  <div class="rotate-prompt" id="rotatePrompt">
+    <div class="rotate-card">
+      <div class="rotate-graphic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+          <line x1="12" y1="18" x2="12.01" y2="18"/>
+        </svg>
+      </div>
+      <h2>Putar HP ke posisi landscape</h2>
+      <p>Aktifkan layar penuh dan putar perangkat secara horizontal untuk membuka panel kendali dengan tombol besar.</p>
+      <div class="rotate-actions">
+        <button type="button" class="rotate-cta" id="enterLandscapeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <span>Layar Penuh &amp; Landscape</span>
+        </button>
+        <button type="button" class="rotate-secondary" id="forceLandscapeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span>Lanjut Tanpa Putar</span>
+        </button>
+      </div>
+      <div class="rotate-hint" id="rotateHint" role="status"></div>
+    </div>
+  </div>
+
+  
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-label="Logo Q">
+        <svg viewBox="0 0 80 80" role="img" aria-label="Q">
+          <defs>
+            <linearGradient id="qRing" x1="15" y1="8" x2="65" y2="72" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f5fbff"/>
+              <stop offset=".42" stop-color="#9dbdff"/>
+              <stop offset="1" stop-color="#4879ff"/>
+            </linearGradient>
+            <linearGradient id="qOrbit" x1="5" y1="60" x2="75" y2="20" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#65f4ff"/>
+              <stop offset=".55" stop-color="#16bdf7"/>
+              <stop offset="1" stop-color="#617cff"/>
+            </linearGradient>
+            <filter id="qGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.4" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <circle cx="36" cy="36" r="23" fill="none" stroke="url(#qRing)" stroke-width="8"/>
+          <path d="M49 51 66 68" fill="none" stroke="url(#qRing)" stroke-width="9" stroke-linecap="round"/>
+          <ellipse cx="39" cy="37" rx="34" ry="13" transform="rotate(-28 39 37)"
+                   fill="none" stroke="url(#qOrbit)" stroke-width="2.7" filter="url(#qGlow)"/>
+          <circle cx="67" cy="21" r="4.2" fill="#82f5ff" filter="url(#qGlow)"/>
+          <path d="M39 1 41.5 8 48 10.5 41.5 13 39 20 36.5 13 30 10.5 36.5 8 39 1Z"
+                fill="#68baff" opacity=".85"/>
+        </svg>
+      </div>
+
+      <div class="brand-copy">
+        <h1>Quantum Control</h1>
+        <small>Panel ESP32</small>
+      </div>
+    </div>
+
+    <div class="telemetry-island" aria-label="Telemetri utama">
+      <div class="island-item">
+        <span>RTC</span>
+        <b id="quickTime">--:--:--</b>
+      </div>
+      <div class="island-divider" aria-hidden="true"></div>
+      <div class="island-item is-ambient">
+        <span>Ambient</span>
+        <b id="quickAmbient">-- °C</b>
+      </div>
+      <div class="island-divider" aria-hidden="true"></div>
+      <div class="island-item is-object">
+        <span>Objek</span>
+        <b id="quickObject">-- °C</b>
+      </div>
+      <div class="island-divider" aria-hidden="true"></div>
+      <div class="island-item is-log">
+        <span>SD</span>
+        <b id="quickLog">--</b>
+      </div>
+      <div class="island-divider" aria-hidden="true"></div>
+      <div class="island-item is-garuda" id="garudaItem" title="Status pengiriman suhu objek ke Firebase Garuda team02">
+        <span>Garuda T02</span>
+        <b id="quickGaruda">--</b>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="connection offline" id="connectionStatus">Menghubungkan</span>
+
+      <button class="icon-button" id="fullscreenBtn" aria-label="Layar penuh" title="Layar penuh">
+        <svg id="fullscreenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+
+      <button class="icon-button" id="statusButton" aria-label="Status robot" title="Status robot">ℹ</button>
+
+      <button class="icon-button" id="reconnectButton" aria-label="Coba sambungkan lagi" title="Coba sambungkan lagi">↻</button>
+
+      <button class="icon-button" id="settingsButton" aria-label="Pengaturan" title="Pengaturan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="m19 13.5 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.8z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  
+  <main>
+    
+    <section class="glass-card drive-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M3 12h18"/>
+            <path d="m8 7 4-4 4 4m-8 10 4 4 4-4"/>
+          </svg>
+          Maju / mundur
+        </h2>
+      </div>
+
+      <div class="pad vertical-pad" id="directionPad">
+        <button class="move-button" aria-label="Maju" data-direction="FORWARD">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+          <span class="move-label">MAJU</span>
+        </button>
+        <button class="move-button" aria-label="Mundur" data-direction="BACKWARD">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="move-label">MUNDUR</span>
+        </button>
+      </div>
+    </section>
+
+    
+    <div class="center-stack">
+      <section class="glass-card pwm-card">
+        <div class="card-header">
+          <h2 class="card-title">Kecepatan motor</h2>
+          <div class="head-right">
+            <button type="button" class="mode-chip" id="modeToggle" aria-label="Ganti mode gerak">TAHAN</button>
+            <button class="move-button stop-button" aria-label="Berhenti" data-direction="STOP">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+              <span class="move-label">STOP</span>
+            </button>
+            <div class="motion-state" id="motionState"><span id="motionLabel">BERHENTI</span></div>
+          </div>
+        </div>
+
+        <div class="pwm-deck">
+          <div class="pwm-deck-top">
+            <span class="pwm-title">PWM</span>
+            <div class="pwm-presets" aria-label="Preset kecepatan PWM">
+              <button type="button" class="pwm-preset-btn" data-pwm-preset="90">LOW</button>
+              <button type="button" class="pwm-preset-btn" data-pwm-preset="150">MID</button>
+              <button type="button" class="pwm-preset-btn" data-pwm-preset="255">MAX</button>
+            </div>
+            <div class="pwm-readout-pill">
+              <input class="number-input" type="number" id="motorSpeedNumber" min="0" max="255" value="150" aria-label="PWM kecepatan motor">
+              <span>/</span><output id="motorSpeedOutput">255</output>
+            </div>
+          </div>
+          <div class="pwm-deck-bottom">
+            <button type="button" class="pwm-step-btn" id="pwmMinus10" aria-label="Kurangi PWM 10">-10</button>
+            <input type="range" class="pwm-slider" id="motorSpeed" min="0" max="255" value="150" aria-label="Slider kecepatan PWM">
+            <button type="button" class="pwm-step-btn" id="pwmPlus10" aria-label="Tambah PWM 10">+10</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass-card arm-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 20h14M7 20v-5l4-4 4 2 3-3"/><circle cx="18" cy="8" r="2"/>
+            </svg>
+            Lift dan capit
+          </h2>
+          <span class="sub-pill">Aktuator</span>
+        </div>
+        <div class="servo-controls">
+          <section class="servo-module">
+            <div class="servo-module-head"><h3>Posisi lift</h3><span class="servo-badge">SUDUT SERVO</span></div>
+            <div class="servo-readout-box"><output class="servo-value" id="armOutput">130°</output></div>
+            <div class="servo-slider-control">
+              <div class="srv-row">
+                <button type="button" class="srv-step" data-step="arm" data-delta="-5" aria-label="Kurangi sudut lift">&minus;</button>
+                <div class="srv-slider"><div class="srv-ticks" aria-hidden="true"></div><input class="servo-angle-slider" type="range" id="armSlider" min="55" max="180" step="1" value="130" aria-label="Atur sudut lift"></div>
+                <button type="button" class="srv-step" data-step="arm" data-delta="5" aria-label="Tambah sudut lift">+</button>
+              </div>
+              <div class="servo-angle-limits"><span id="armMinLabel">55°</span><span id="armMaxLabel">180°</span></div>
+            </div>
+          </section>
+          <section class="servo-module">
+            <div class="servo-module-head"><h3>Bukaan capit</h3><button type="button" class="mode-chip" id="gripHoldToggle" aria-pressed="false" title="Kunci capit agar tidak bergeser">TAHAN: MATI</button><span class="servo-badge">GRIPPER</span></div>
+            <div class="servo-readout-box"><output class="servo-value" id="gripperOutput">20°</output></div>
+            <div class="servo-slider-control">
+              <div class="srv-row">
+                <button type="button" class="srv-step" data-step="grip" data-delta="-5" aria-label="Kurangi bukaan capit">&minus;</button>
+                <div class="srv-slider"><div class="srv-ticks" aria-hidden="true"></div><input class="servo-angle-slider" type="range" id="gripSlider" min="20" max="90" step="1" value="20" aria-label="Atur bukaan capit"></div>
+                <button type="button" class="srv-step" data-step="grip" data-delta="5" aria-label="Tambah bukaan capit">+</button>
+              </div>
+              <div class="servo-angle-limits"><span id="gripMinLabel">20°</span><span id="gripMaxLabel">90°</span></div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    
+    <section class="glass-card turn-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M5 12l6-6m-6 6 6 6"/><path d="M19 12l-6-6m6 6-6 6"/></svg>
+          Belok
+        </h2>
+      </div>
+      <div class="pad turn-pad">
+        <button class="move-button" aria-label="Kiri" data-direction="LEFT">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span class="move-label">KIRI</span>
+        </button>
+        <button class="move-button" aria-label="Kanan" data-direction="RIGHT">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="move-label">KANAN</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  
+  <dialog id="statusDialog">
+    <div class="dialog-header">
+      <h2>Status robot</h2>
+      <button class="icon-button" id="closeStatus" aria-label="Tutup status">×</button>
+    </div>
+    <div class="settings-content status-content">
+      <section class="glass-card">
+        <div class="status-section-head">
+          <h3>Telemetri</h3>
+          <button class="btn primary" id="syncRtc">Sync</button>
+        </div>
+        <div class="status-grid">
+          <div class="status-item"><small>RTC · WIB</small><b id="rtcTime">Menunggu RTC</b></div>
+          <div class="status-item"><small>Ambient MLX90614</small><b id="ambientTemperature">Menunggu data</b></div>
+          <div class="status-item"><small>Suhu objek MLX90614</small><b id="objectTemperature">Menunggu data</b></div>
+          <div class="status-item"><small>Umur sampel MLX</small><b id="mlxSampleAge">Menunggu data</b></div>
+          <div class="status-item"><small>Gagal baca MLX</small><b id="mlxReadErrors">0</b></div>
+          <div class="status-item"><small>Firebase · ambang 45 °C</small><b id="firebaseStatus">Menunggu data sensor</b></div>
+          <div class="status-item"><small>Restart ESP32 · penyebab terakhir</small><b id="resetInfo">—</b></div>
+          <div class="status-item"><small>Sinkronisasi NTP</small><b id="ntpStatus">Belum diminta</b></div>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="status-section-head"><h3>Grafik Suhu</h3><b class="chart-current" id="chartCurrentReadout">-- °C</b></div>
+        <div class="temperature-chart-wrap">
+          <canvas id="mlxTemperatureChart" aria-label="Grafik suhu objek MLX90614 terhadap waktu"></canvas>
+          <div class="chart-empty" id="mlxChartEmpty">Menunggu pembacaan suhu MLX90614</div>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="status-section-head"><h3>Progress penyimpanan microSD</h3></div>
+        <div class="status-grid">
+          <div class="status-item"><small>Log aktif</small><b id="sdLogFile">Menunggu</b></div>
+          <div class="status-item"><small>Data tersimpan · sesi boot ini</small><b id="sdRowsWritten">0 baris</b></div>
+          <div class="status-item"><small>Error tulis</small><b id="sdWriteErrors">0</b></div>
+          <div class="status-item"><small>Simpan berikutnya</small><b id="sdNextWrite">Menunggu</b></div>
+        </div>
+        <div class="sd-progress-track" role="progressbar" aria-label="Waktu menuju penyimpanan SD berikutnya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="sd-progress-fill" id="sdProgressFill"></div>
+        </div>
+        <div class="sd-progress-caption"><span id="sdProgressHint">Menunggu status microSD</span><span>interval 5 dtk</span></div>
+      </section>
+
+      <section class="glass-card">
+        <h3>Inisialisasi komponen</h3>
+        <div class="status-grid">
+          <div class="status-item"><small>Wi-Fi</small><b id="wifiComponent">Menunggu</b></div>
+          <div class="status-item"><small>Driver PWM motor</small><b id="motorComponent">Menunggu</b></div>
+          <div class="status-item"><small>Servo 180°</small><b id="servoComponent">Menunggu</b></div>
+          <div class="status-item"><small>MLX90614</small><b id="mlxComponent">Menunggu</b></div>
+          <div class="status-item"><small>RTC DS3231</small><b id="rtcComponent">Menunggu</b></div>
+          <div class="status-item"><small>microSD CSV</small><b id="sdComponent">Menunggu</b></div>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <h3>Jaringan</h3>
+        <div class="status-grid">
+          <div class="status-item"><small>Sinyal Wi-Fi</small><b id="wifiSignal">—</b></div>
+          <div class="status-item"><small>Respons perintah</small><b id="latency">—</b></div>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  
+  <dialog id="settingsDialog">
+    <div class="dialog-header">
+      <h2>Pengaturan</h2>
+      <button class="icon-button" id="closeSettings" aria-label="Tutup pengaturan">×</button>
+    </div>
+
+    <div class="settings-content">
+      <section class="glass-card settings-group">
+        <h3>Motor</h3>
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Batas PWM website</span>
+            <input class="number-input" type="number" id="maxPwmNumber" min="0" max="255" value="255" aria-label="PWM maksimum">
+          </div>
+          <input type="range" id="maxPwm" min="0" max="255" value="255">
+          <p class="small-note">Batas maksimum Arduino dibaca otomatis saat ESP32 tersambung. Pengaturan ini hanya membatasi nilai slider website.</p>
+        </div>
+      </section>
+
+      <section class="glass-card settings-group">
+        <h3>Batas servo (derajat)</h3>
+        <div class="servo-limit-grid">
+          <label>Batas lengan naik (°)<input class="number-input" type="number" id="armMinInput" min="0" max="179" step="1" value="55"></label>
+          <label>Batas lengan turun (°)<input class="number-input" type="number" id="armMaxInput" min="0" max="180" step="1" value="180"></label>
+          <label>Posisi awal lengan (°)<input class="number-input" type="number" id="armStartInput" min="0" max="180" step="1" value="130"></label>
+          <label>Batas capit buka (°)<input class="number-input" type="number" id="gripMinInput" min="0" max="180" step="1" value="20"></label>
+          <label>Batas capit tutup (°)<input class="number-input" type="number" id="gripMaxInput" min="0" max="180" step="1" value="90"></label>
+          <label>Posisi awal capit (°)<input class="number-input" type="number" id="gripStartInput" min="0" max="180" step="1" value="20"></label>
+        </div>
+        <p class="small-note">Rentang membatasi gerak servo. Posisi awal dipakai saat ESP32 dinyalakan. Gunakan rentang kecil dulu agar mekanik tidak mentok.</p>
+      </section>
+
+      <section class="glass-card settings-group">
+        <h3>Kekuatan belok</h3>
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Belok kiri (%)</span>
+            <input class="number-input" type="number" id="turnLeftNumber" min="10" max="100" value="90" aria-label="Kekuatan belok kiri">
+          </div>
+          <input type="range" id="turnLeft" min="10" max="100" value="90">
+        </div>
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Belok kanan (%)</span>
+            <input class="number-input" type="number" id="turnRightNumber" min="10" max="100" value="90" aria-label="Kekuatan belok kanan">
+          </div>
+          <input type="range" id="turnRight" min="10" max="100" value="90">
+        </div>
+        <p class="small-note">Persen dari PWM motor saat berputar di tempat (tombol Kiri/Kanan). Disimpan otomatis di browser dan di ESP32, jadi tidak perlu disetel ulang saat dibuka lagi.</p>
+        <div class="settings-message" id="turnMessage"></div>
+        <div class="settings-actions">
+          <button class="btn" id="turnReset">Bawaan</button>
+          <button class="btn primary" id="turnApply">Simpan belok</button>
+        </div>
+      </section>
+
+      <section class="glass-card settings-group">
+        <h3>Koneksi Cloud (Firebase)</h3>
+        <div class="slider-block">
+          <label class="slider-label"><span>Jalur kontrol</span></label>
+          <p class="small-note">Dashboard &rarr; Firebase tim <code>/command</code> &rarr; ESP32.<br>ESP32 &rarr; Firebase tim <code>/status</code> &rarr; Dashboard.<br>Suhu objek &ge; 45 &deg;C dikirim ESP32 ke Firebase dosen (<code>missions/team02</code>); hasilnya tampil di kotak &ldquo;Garuda T02&rdquo; pada bar atas.<br>Tidak ada koneksi langsung ke ESP32, jadi tidak perlu mengisi alamat IP.</p>
+        </div>
+      </section>
+
+      <div class="settings-message" id="settingsMessage"></div>
+
+      <div class="settings-actions">
+        <button class="btn" id="resetSettings">Bawaan</button>
+        <button class="btn primary" id="applySettings">Terapkan</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+
+    const defaultSettings = { pwmMax: 255 };
+
+    const FIREBASE_BASE = "https://robot-team02-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    let settings = { ...defaultSettings };
+    let connected = false;
+    let currentMotion = "STOP";
+    let motorSpeed = 150;
+    let armDisplayAngle = 130;
+    let gripDisplayAngle = 20;
+    let armMinLimit = 55;
+    let armMaxLimit = 180;
+    let armSliderDragging = false;
+    let armCommandTimer = null;
+    let armLastCommand = null;
+    let armQueuedTarget = null;
+    let armCommandInFlight = false;
+    let armLastCommandAt = 0;
+    let gripMinLimit = 20;
+    let gripMaxLimit = 90;
+    let gripSliderDragging = false;
+    let gripHold = false;
+    let lastUptimeMs = null;
+    let restartCount = 0;
+    let gripCommandTimer = null;
+    let gripLastCommand = null;
+    let gripQueuedTarget = null;
+    let gripCommandInFlight = false;
+    let gripLastCommandAt = 0;
+    let driveHeartbeat = null;
+    const heldMotionButtons = new Set();
+    let speedDebounce = null;
+    let speedTouched = false;
+    let pwmQueuedTarget = null;
+    let pwmCommandInFlight = false;
+    let pwmLastCommand = null;
+    let pwmLastCommandAt = 0;
+    let statusRequestInFlight = false;
+    let firmwarePwmMax = 255;
+    let driveCycleToken = 0;
+    let ws = null, wsReady = false, wsEnabled = false, wsRetryTimer = null, wsLastRx = 0, wsPingAt = 0;
+    let initialSpeedSynced = false;
+    const TURN_KEY = "robotTurnPower";
+    let turnPower = { left: 90, right: 90 };
+    let turnSaved = false;
+    let turnSynced = false;
+    try {
+      const raw = JSON.parse(localStorage.getItem(TURN_KEY) || "null");
+      if (raw && Number.isInteger(raw.left) && Number.isInteger(raw.right) &&
+          raw.left >= 10 && raw.left <= 100 && raw.right >= 10 && raw.right <= 100) {
+        turnPower = { left: raw.left, right: raw.right };
+        turnSaved = true;
+      }
+    } catch {}
+    
+    let motionMode = "HOLD";
+    try { localStorage.removeItem("robotEsp32Mode"); } catch {}
+    let rtcDisplayEpoch = null;
+    const objectTemperatureHistory = [];
+    let chartDisplayTemperature = null;
+    let chartUptimeOrigin = null;
+    const MAX_CHART_POINTS = 600;
+
+    const directionNames = {
+      STOP: "BERHENTI",
+      FORWARD: "MAJU",
+      BACKWARD: "MUNDUR",
+      LEFT: "KIRI",
+      RIGHT: "KANAN",
+      FORWARD_LEFT: "MAJU KIRI",
+      FORWARD_RIGHT: "MAJU KANAN",
+      BACKWARD_LEFT: "MUNDUR KIRI",
+      BACKWARD_RIGHT: "MUNDUR KANAN"
+    };
+
+    const directionCommands = {
+      FORWARD: "W",
+      BACKWARD: "S",
+      LEFT: "A",
+      RIGHT: "D",
+      FORWARD_LEFT: "Q",
+      FORWARD_RIGHT: "E",
+      BACKWARD_LEFT: "Z",
+      BACKWARD_RIGHT: "C"
+    };
+
+    function fbSignal(ms) {
+      return (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(ms) : undefined;
+    }
+
+    async function fbWrite(path, obj) {
+      const response = await fetch(FIREBASE_BASE + path + ".json", {
+        method: "PUT",
+        body: JSON.stringify(obj),
+        cache: "no-store",
+        keepalive: true,
+        signal: fbSignal(5000)
+      });
+      if (!response.ok) throw new Error("Firebase HTTP " + response.status);
+    }
+
+    function setOffline() {
+      connected = false;
+      initialSpeedSynced = false;
+      turnSynced = false;
+      $("#quickGaruda").textContent = "--";
+      $("#garudaItem").className = "island-item is-garuda";
+      driveCycleToken++;
+      if (driveHeartbeat) clearTimeout(driveHeartbeat);
+      driveHeartbeat = null;
+      currentMotion = "STOP";
+      renderMotion();
+      renderStatus();
+      rtcDisplayEpoch = null;
+      $("#rtcTime").textContent = "ESP32 offline";
+      $("#wifiSignal").textContent = "—";
+      $("#latency").textContent = "—";
+      $("#quickTime").textContent = "--:--:--";
+      $("#quickAmbient").textContent = "-- °C";
+      $("#quickObject").textContent = "-- °C";
+      $("#quickLog").textContent = "OFFLINE";
+      $("#sdLogFile").textContent = "Offline";
+      $("#sdRowsWritten").textContent = "—";
+      $("#sdWriteErrors").textContent = "—";
+      $("#sdNextWrite").textContent = "Offline";
+      $("#sdProgressHint").textContent = "ESP32 offline";
+      $("#sdProgressFill").style.width = "0%";
+      for (const id of ["wifiComponent", "motorComponent", "servoComponent", "mlxComponent", "rtcComponent", "sdComponent"]) {
+        setComponent(id, false, "Siap", "Offline");
+      }
+    }
+
+    
+
+
+    let cmdSeq = Date.now();
+    const pendingCmd = { pwm: null, arm: null, grip: null, drive: null, misc: [] };
+    let pendingWaiters = [];
+    let flushRunning = false;
+
+    function queueCmd(command, waiter) {
+      const c = String(command).trim().toUpperCase();
+      if (c[0] === "V") pendingCmd.pwm = c;
+      else if (c[0] === "L") pendingCmd.arm = c;
+      else if (c[0] === "G") pendingCmd.grip = c;
+      else if (c[0] === "B" || c[0] === "K" || c === "H1" || c === "H0" || c === "T" || c === "U+" || c === "U-" || c === "+" || c === "-") pendingCmd.misc.push(c);
+      else pendingCmd.drive = c;
+      if (waiter) pendingWaiters.push(waiter);
+      flushCmd();
+    }
+
+    function takeBatch() {
+      const parts = [];
+      if (pendingCmd.pwm) parts.push(pendingCmd.pwm);
+      parts.push(...pendingCmd.misc);
+      if (pendingCmd.arm) parts.push(pendingCmd.arm);
+      if (pendingCmd.grip) parts.push(pendingCmd.grip);
+      if (pendingCmd.drive) parts.push(pendingCmd.drive);   
+      pendingCmd.pwm = pendingCmd.arm = pendingCmd.grip = pendingCmd.drive = null;
+      pendingCmd.misc = [];
+      return parts;
+    }
+
+    async function flushCmd() {
+      if (flushRunning) return;
+      flushRunning = true;
+      try {
+        for (;;) {
+          const parts = takeBatch();
+          if (!parts.length) break;
+          const waiters = pendingWaiters;
+          pendingWaiters = [];
+          let ok = true;
+          try {
+            await fbWrite("/command", { cmd: parts.join(";"), seq: ++cmdSeq, ts: Date.now() });
+          } catch (error) {
+            ok = false;
+            console.warn("Gagal menulis perintah ke Firebase:", error.message);
+          }
+          waiters.forEach((resolve) => resolve(ok));
+        }
+      } finally {
+        flushRunning = false;
+      }
+    }
+
+    async function sendCommand(command) {
+      if (!connected) return null;
+      const ok = await new Promise((resolve) => queueCmd(command, resolve));
+      return ok ? { ok: true } : null;
+    }
+
+    function updateSliderFill(slider) {
+      const min = Number(slider.min) || 0;
+      const max = Number(slider.max) || 100;
+      const value = Number(slider.value) || 0;
+      const percent = Math.max(0, Math.min(100, ((value - min) / Math.max(1, max - min)) * 100));
+      slider.style.setProperty("--slider-pct", `${percent}%`);
+      if (slider.parentElement) slider.parentElement.style.setProperty("--p", (percent / 100).toFixed(4));
+    }
+
+    function renderServoUi(armVal, gripVal) {
+      armDisplayAngle = Math.max(armMinLimit, Math.min(armMaxLimit, Math.round(armVal)));
+      gripDisplayAngle = gripSliderDragging
+        ? Math.max(gripMinLimit, Math.min(gripMaxLimit, Number($("#gripSlider").value)))
+        : Math.max(gripMinLimit, Math.min(gripMaxLimit, Math.round(gripVal)));
+      $("#armOutput").textContent = `${armDisplayAngle}°`;
+      if (!armSliderDragging) $("#armSlider").value = String(armDisplayAngle);
+      $("#gripperOutput").textContent = `${gripDisplayAngle}°`;
+      if (!gripSliderDragging) $("#gripSlider").value = String(gripDisplayAngle);
+      updateSliderFill($("#armSlider"));
+      updateSliderFill($("#gripSlider"));
+    }
+
+    function applyStatus(data, started) {
+      connected = true;
+      if (Number.isFinite(data.pwmMax) && data.pwmMax >= 0) {
+        firmwarePwmMax = Math.max(1, Math.min(255, data.pwmMax));
+        settings.pwmMax = Math.min(settings.pwmMax, firmwarePwmMax);
+        $("#maxPwm").max = String(firmwarePwmMax);
+        $("#maxPwmNumber").max = String(firmwarePwmMax);
+      }
+      
+      
+      if (!initialSpeedSynced) {
+        initialSpeedSynced = true;
+        let saved = NaN;
+        try { const raw = localStorage.getItem("robotEsp32Pwm"); saved = raw === null ? NaN : Number(raw); } catch {}
+        if (Number.isFinite(saved) && saved >= 0 && saved <= 255 && saved !== data.pwm) changeMotorSpeed(saved);
+      }
+      if (!turnSynced && Number.isFinite(data.turnLeft) && Number.isFinite(data.turnRight)) {
+        turnSynced = true;
+        if (turnSaved) {
+          if (data.turnLeft !== turnPower.left || data.turnRight !== turnPower.right) {
+            sendCommand(`K${turnPower.left},${turnPower.right}`);
+          }
+        } else {
+          turnPower = { left: data.turnLeft, right: data.turnRight };
+          renderTurnInputs();
+        }
+      }
+      if (!driveHeartbeat && data.motion && directionNames[data.motion]) currentMotion = data.motion;
+      if (!speedTouched && Number.isFinite(data.pwm) && started >= pwmLastCommandAt) {
+        motorSpeed = data.pwm;
+        if (pwmQueuedTarget === null && !pwmCommandInFlight) pwmLastCommand = data.pwm;
+      }
+      updateSpeedControl();
+      renderMotion();
+      renderStatus();
+      $("#wifiSignal").textContent = data.wifiConnected ? `${data.wifiRSSI} dBm` : "Terputus";
+      updateTelemetry(data, started);
+    }
+
+    let lastUptimeSeen = null;
+    let lastUptimeChangeAt = 0;
+
+    async function refreshStatus() {
+      if (statusRequestInFlight) return;
+      statusRequestInFlight = true;
+      const started = performance.now();
+      try {
+        const response = await fetch(FIREBASE_BASE + "/status.json", { cache: "no-store", signal: fbSignal(4000) });
+        if (!response.ok) throw new Error("Firebase HTTP " + response.status);
+        const data = await response.json();
+        if (!data || data.ok !== true) throw new Error("Belum ada status dari ESP32");
+        
+        if (data.uptimeMs !== lastUptimeSeen) {
+          lastUptimeSeen = data.uptimeMs;
+          lastUptimeChangeAt = performance.now();
+        }
+        if (performance.now() - lastUptimeChangeAt > 6000) throw new Error("ESP32 tidak mengirim status");
+        $("#latency").textContent = `${Math.round(performance.now() - started)} ms · Firebase`;
+        
+        applyStatus(data, started - 1800);
+      } catch {
+        setOffline();
+      } finally {
+        statusRequestInFlight = false;
+      }
+    }
+
+    
+    function rawSend(command) { queueCmd(command); }
+    function heartbeat(command) { queueCmd(command); }
+    function reliableSend(command) { rawSend(command); setTimeout(() => rawSend(command), 120); }
+
+    function updateSdProgress(data) {
+      const file = data.logFile || "";
+      const logNumber = file.match(/(\d+)\.csv$/i);
+      const rows = Number.isFinite(data.sdRowsWritten) ? Math.max(0, data.sdRowsWritten) : 0;
+      const errors = Number.isFinite(data.sdWriteErrors) ? Math.max(0, data.sdWriteErrors) : 0;
+      const interval = Number.isFinite(data.logIntervalMs) && data.logIntervalMs > 0
+        ? data.logIntervalMs
+        : 5000;
+      const elapsed = Number.isFinite(data.logElapsedMs)
+        ? Math.max(0, Math.min(interval, data.logElapsedMs))
+        : 0;
+      const ready = Boolean(data.sdReady && data.logReady && file);
+      const percent = ready && data.mlxReady ? Math.min(100, (elapsed / interval) * 100) : 0;
+      const remainingMs = Math.max(0, interval - elapsed);
+
+      $("#sdLogFile").textContent = ready
+        ? (logNumber ? `MLX${logNumber[1]}.csv` : file)
+        : (data.sdReady ? "CSV belum siap" : "SD tidak terdeteksi");
+      $("#sdRowsWritten").textContent = `${rows.toLocaleString("id-ID")} baris`;
+      $("#sdWriteErrors").textContent = String(errors);
+      $("#sdNextWrite").textContent = !ready
+        ? "Tidak aktif"
+        : (!data.mlxReady ? "Sensor MLX offline" : `${(remainingMs / 1000).toFixed(1)} dtk`);
+      $("#sdProgressHint").textContent = !ready
+        ? (data.sdReady ? "Periksa file CSV" : "Periksa kartu dan koneksi SD")
+        : (!data.mlxReady ? "Menunggu sensor MLX90614" : `Log ${logNumber ? logNumber[1] : file} · ${rows.toLocaleString("id-ID")} baris pada boot ini`);
+      $("#sdProgressFill").style.width = `${percent}%`;
+      $(".sd-progress-track").setAttribute("aria-valuenow", String(Math.round(percent)));
+
+      if (ready && logNumber) {
+        $("#quickLog").textContent = `LOG ${logNumber[1]} · ${rows}`;
+      } else if (data.sdReady) {
+        $("#quickLog").textContent = "CSV ERROR";
+      } else {
+        $("#quickLog").textContent = "SD OFF";
+      }
+    }
+
+    function updateTelemetry(data, statusStartedAt = 0) {
+      $("#ambientTemperature").textContent = Number.isFinite(data.ambientC)
+        ? `${data.ambientC.toFixed(2)} °C`
+        : (data.mlxReady ? "Menunggu pembacaan" : "MLX90614 offline");
+      $("#objectTemperature").textContent = Number.isFinite(data.objectC)
+        ? `${data.objectC.toFixed(2)} °C`
+        : (data.mlxReady ? "Menunggu pembacaan" : "MLX90614 offline");
+      updateFirebaseStatus(data);
+      updateResetInfo(data);
+      if (typeof data.gripHold === "boolean") applyGripHoldUi(data.gripHold);
+      $("#chartCurrentReadout").textContent = Number.isFinite(data.objectC) ? Number(data.objectC).toFixed(2) + " °C" : "-- °C";
+
+      const rtcText = data.rtcTime || "";
+      const rtcParts = rtcText.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+      if (Number.isFinite(data.objectC) && Number.isFinite(data.sampleUptimeMs)) {
+        
+        recordObjectTemperature(data.objectC, data.sampleTime || rtcText, data.sampleUptimeMs);
+      }
+      if (Number.isFinite(data.sampleUptimeMs) && Number.isFinite(data.uptimeMs)) {
+        const ageMs = Math.max(0, data.uptimeMs - data.sampleUptimeMs);
+        $("#mlxSampleAge").textContent = data.mlxReady ? `${(ageMs / 1000).toFixed(1)} dtk lalu` : "MLX offline";
+      } else {
+        $("#mlxSampleAge").textContent = data.mlxReady ? "Menunggu sampel" : "MLX offline";
+      }
+      $("#mlxReadErrors").textContent = Number.isFinite(data.mlxReadErrors) ? String(data.mlxReadErrors) : "—";
+      if (data.rtcReady && rtcParts) {
+        rtcDisplayEpoch = Date.UTC(
+          Number(rtcParts[1]), Number(rtcParts[2]) - 1, Number(rtcParts[3]),
+          Number(rtcParts[4]), Number(rtcParts[5]), Number(rtcParts[6])
+        );
+        renderRtcClock();
+      } else {
+        rtcDisplayEpoch = null;
+        $("#rtcTime").textContent = "DS3231 belum siap";
+        $("#quickTime").textContent = "--:--:--";
+      }
+
+      $("#quickAmbient").textContent = Number.isFinite(data.ambientC) ? `${data.ambientC.toFixed(1)} °C` : "-- °C";
+      $("#quickObject").textContent = Number.isFinite(data.objectC) ? `${data.objectC.toFixed(1)} °C` : "-- °C";
+      $("#ntpStatus").textContent = data.ntpSyncPending ? "Sedang menyinkronkan…" : (data.rtcReady ? "RTC siap" : "RTC tidak siap");
+
+      armMinLimit = Number.isFinite(data.armMin) ? data.armMin : 55;
+      armMaxLimit = Number.isFinite(data.armMax) ? data.armMax : 180;
+      $("#armSlider").min = String(armMinLimit);
+      $("#armSlider").max = String(armMaxLimit);
+      $("#armMinLabel").textContent = `${armMinLimit}°`;
+      $("#armMaxLabel").textContent = `${armMaxLimit}°`;
+      gripMinLimit = Number.isFinite(data.gripMin) ? data.gripMin : 20;
+      gripMaxLimit = Number.isFinite(data.gripMax) ? data.gripMax : 90;
+      $("#gripSlider").min = String(gripMinLimit);
+      $("#gripSlider").max = String(gripMaxLimit);
+      $("#gripMinLabel").textContent = `${gripMinLimit}°`;
+      $("#gripMaxLabel").textContent = `${gripMaxLimit}°`;
+
+      const armVal = Number.isFinite(data.armTarget)
+        ? data.armTarget
+        : (Number.isFinite(data.armAngle) ? data.armAngle : armDisplayAngle);
+      let gripVal = gripDisplayAngle;
+      if (Number.isFinite(data.gripTargetDegrees)) gripVal = data.gripTargetDegrees;
+      else if (Number.isFinite(data.gripDegrees)) gripVal = data.gripDegrees;
+      const armStatusIsStale = statusStartedAt < armLastCommandAt;
+      const keepArmValue = armSliderDragging || armQueuedTarget !== null || armCommandInFlight || armStatusIsStale;
+      const keepGripValue = gripSliderDragging || gripQueuedTarget !== null || gripCommandInFlight || statusStartedAt < gripLastCommandAt;
+      renderServoUi(keepArmValue ? armDisplayAngle : armVal, keepGripValue ? gripDisplayAngle : gripVal);
+      if (!keepArmValue) armLastCommand = armVal;
+      if (!keepGripValue) gripLastCommand = gripVal;
+      if (!$("#settingsDialog").open) {
+        $("#armMinInput").value = data.armMin ?? 55;
+        $("#armMaxInput").value = data.armMax ?? 180;
+        $("#armStartInput").value = data.armStart ?? 130;
+        $("#gripMinInput").value = data.gripMin ?? 20;
+        $("#gripMaxInput").value = data.gripMax ?? 90;
+        $("#gripStartInput").value = data.gripStart ?? 20;
+      }
+
+      setComponent("wifiComponent", data.wifiConnected, "Terhubung", "Terputus");
+      setComponent("motorComponent", data.motorPwmReady, "PWM siap", "PWM gagal");
+      setComponent("servoComponent", data.servoReady, "Siap · GPIO 13/16", "PWM gagal");
+      setComponent("mlxComponent", data.mlxReady, "Terhubung", "Tidak terdeteksi");
+      setComponent("rtcComponent", data.rtcReady, "Terhubung", "Tidak terdeteksi");
+
+      const sdLabel = data.logReady && data.logFile
+        ? `${data.logFile} · ${data.sdRowsWritten ?? 0} baris`
+        : "File CSV gagal dibuat/ditulis";
+      setComponent("sdComponent", Boolean(data.sdReady && data.logReady), sdLabel,
+        data.sdReady ? "Kartu terdeteksi, CSV gagal" : "Tidak terdeteksi");
+      updateSdProgress(data);
+    }
+
+    function updateResetInfo(data) {
+      if (Number.isFinite(data.uptimeMs)) {
+        if (lastUptimeMs !== null && data.uptimeMs + 2000 < lastUptimeMs) restartCount++;
+        lastUptimeMs = data.uptimeMs;
+      }
+      $("#resetInfo").textContent = `${data.resetReason || "—"} · restart ${restartCount}× sejak dashboard dibuka`;
+    }
+
+    function applyGripHoldUi(hold) {
+      gripHold = hold;
+      const btn = $("#gripHoldToggle");
+      btn.textContent = hold ? "TAHAN: AKTIF" : "TAHAN: MATI";
+      btn.classList.toggle("is-on", hold);
+      btn.setAttribute("aria-pressed", String(hold));
+      $("#gripSlider").disabled = hold;
+      document.querySelectorAll('[data-step="grip"]').forEach((b) => { b.disabled = hold; });
+    }
+
+    function formatAge(ms) {
+      const sec = Math.max(0, Math.round(ms / 1000));
+      return sec < 60 ? `${sec} dtk lalu` : `${Math.floor(sec / 60)} mnt lalu`;
+    }
+
+    function updateFirebaseStatus(data) {
+      const alertC = Number.isFinite(data.hotspotAlertC) ? data.hotspotAlertC : 45;
+      const code = Number.isFinite(data.hotspotCode) ? data.hotspotCode : 0;
+      const tried = code !== 0;
+      const hot = Number.isFinite(data.objectC) && data.objectC >= alertC;
+      const age = Number.isFinite(data.hotspotAgeMs) && data.hotspotAgeMs >= 0 ? ` · ${formatAge(data.hotspotAgeMs)}` : "";
+      const shortAge = Number.isFinite(data.hotspotAgeMs) && data.hotspotAgeMs >= 0
+        ? ` · ${Math.round(data.hotspotAgeMs / 1000) < 60 ? Math.round(data.hotspotAgeMs / 1000) + "s" : Math.floor(data.hotspotAgeMs / 60000) + "m"}`
+        : "";
+      let kind = "idle", result, shown = "--";
+      if (!tried) {
+        result = hot ? "Menunggu pengiriman pertama…" : "Belum pernah mengirim";
+        if (hot) { kind = "wait"; shown = "… kirim"; }
+      } else if (code === 200) {
+        kind = "ok";
+        result = `✓ Terkirim (HTTP 200)${age}`;
+        shown = `✓ Terkirim${shortAge}`;
+      } else if (code > 0) {
+        kind = "bad";
+        const why = (code === 401 || code === 403) ? "rules Firebase menolak"
+          : code === 404 ? "node tidak ditemukan"
+          : code === 400 ? "data tidak diterima" : "server menolak";
+        result = `✗ Ditolak (HTTP ${code}) · ${why}${age}`;
+        shown = `✗ Ditolak ${code}`;
+      } else {
+        kind = "bad";
+        result = `✗ Gagal kirim (kode ${code}) · cek internet/hotspot${age}`;
+        shown = `✗ Gagal ${code}`;
+      }
+
+      let summary;
+      if (!data.mlxReady || !Number.isFinite(data.objectC)) summary = "Menunggu data sensor";
+      else if (!data.wifiConnected) summary = "Tidak terkirim · Wi‑Fi terputus";
+      else if (!hot) summary = `Belum perlu kirim · suhu < ${alertC} °C`;
+      else summary = tried ? result : "Ambang tercapai · mengirim…";
+
+      $("#firebaseStatus").textContent = summary;
+      $("#quickGaruda").textContent = shown;
+      const item = $("#garudaItem");
+      item.className = "island-item is-garuda" + (kind === "idle" ? "" : ` ${kind}`);
+      const lastTemp = Number.isFinite(data.hotspotTemp) ? ` · suhu terakhir ${data.hotspotTemp.toFixed(2)} °C` : "";
+      item.title = `Firebase Garuda team02: ${result} · ${data.hotspotOk ?? 0} berhasil, ${data.hotspotFail ?? 0} gagal${lastTemp}`;
+    }
+
+    function recordObjectTemperature(temperature, sampleTime, sampleUptimeMs) {
+      if (!Number.isFinite(temperature) || !Number.isFinite(sampleUptimeMs)) return;
+      const last = objectTemperatureHistory[objectTemperatureHistory.length - 1];
+
+      
+      if (last && sampleUptimeMs < last.epoch) {
+        objectTemperatureHistory.length = 0;
+        chartDisplayTemperature = null;
+        chartUptimeOrigin = null;
+      }
+      const newest = objectTemperatureHistory[objectTemperatureHistory.length - 1];
+      if (newest && sampleUptimeMs === newest.epoch) return;
+
+      if (chartUptimeOrigin === null) chartUptimeOrigin = sampleUptimeMs;
+      const rtcMatch = sampleTime.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+      const label = rtcMatch
+        ? sampleTime.slice(11, 19)
+        : `+${Math.floor((sampleUptimeMs - chartUptimeOrigin) / 1000)}s`;
+      objectTemperatureHistory.push({ epoch: sampleUptimeMs, temperature, label });
+      if (objectTemperatureHistory.length > MAX_CHART_POINTS) objectTemperatureHistory.shift();
+      setObjectTemperatureChart(temperature);
+    }
+
+    function setObjectTemperatureChart(temperature) {
+      
+      chartDisplayTemperature = temperature;
+      drawObjectTemperatureChart();
+    }
+
+    function drawObjectTemperatureChart() {
+      const canvas = $("#mlxTemperatureChart");
+      const empty = $("#mlxChartEmpty");
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const ratio = window.devicePixelRatio || 1;
+      const pixelWidth = Math.round(rect.width * ratio);
+      const pixelHeight = Math.round(rect.height * ratio);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+      const context = canvas.getContext("2d");
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const width = rect.width;
+      const height = rect.height;
+      context.clearRect(0, 0, width, height);
+
+      if (objectTemperatureHistory.length === 0) {
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+
+      const points = objectTemperatureHistory;
+      const displayedValues = points.map((point) => point.temperature);
+      if (chartDisplayTemperature !== null) displayedValues[displayedValues.length - 1] = chartDisplayTemperature;
+      let low = Math.min(...displayedValues);
+      let high = Math.max(...displayedValues);
+      if (high - low < 0.8) {
+        const center = (high + low) / 2;
+        low = center - 0.4;
+        high = center + 0.4;
+      } else {
+        const margin = (high - low) * 0.12;
+        low -= margin;
+        high += margin;
+      }
+
+      const left = 48;
+      const right = width - 12;
+      const top = 12;
+      const bottom = height - 30;
+      const plotWidth = Math.max(1, right - left);
+      const plotHeight = Math.max(1, bottom - top);
+      context.font = "11px system-ui, sans-serif";
+      context.textAlign = "right";
+      context.textBaseline = "middle";
+      context.strokeStyle = "rgba(145, 160, 182, .18)";
+      context.fillStyle = "#91a0b6";
+      for (let index = 0; index <= 3; index++) {
+        const y = top + plotHeight * index / 3;
+        const value = high - (high - low) * index / 3;
+        context.beginPath();
+        context.moveTo(left, y);
+        context.lineTo(right, y);
+        context.stroke();
+        context.fillText(`${value.toFixed(1)}°`, left - 8, y);
+      }
+
+      const firstSampleTime = points[0].epoch;
+      const sampleSpan = Math.max(1, points[points.length - 1].epoch - firstSampleTime);
+      const xAt = (index) => points.length === 1
+        ? left + plotWidth / 2
+        : left + plotWidth * (points[index].epoch - firstSampleTime) / sampleSpan;
+      const yAt = (temperature) => bottom - (temperature - low) / (high - low) * plotHeight;
+      context.textAlign = "center";
+      context.textBaseline = "top";
+      const xTicks = width < 420
+        ? [0, points.length - 1]
+        : [0, Math.floor((points.length - 1) / 2), points.length - 1];
+      [...new Set(xTicks)].forEach((index) => {
+        context.textAlign = index === 0 ? "left" : (index === points.length - 1 ? "right" : "center");
+        context.fillText(points[index].label, xAt(index), bottom + 7);
+      });
+
+      context.beginPath();
+      points.forEach((point, index) => {
+        const x = xAt(index);
+        const y = yAt(displayedValues[index]);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.strokeStyle = "#62e5ff";
+      context.lineWidth = 2.5;
+      context.lineJoin = "round";
+      context.lineCap = "round";
+      context.shadowColor = "rgba(98, 229, 255, .45)";
+      context.shadowBlur = 8;
+      context.stroke();
+      context.shadowBlur = 0;
+      const latest = points[points.length - 1];
+      context.beginPath();
+      context.arc(xAt(points.length - 1), yAt(displayedValues[points.length - 1]), 4, 0, Math.PI * 2);
+      context.fillStyle = "#62e5ff";
+      context.fill();
+    }
+
+    window.addEventListener("resize", drawObjectTemperatureChart);
+
+    function setComponent(id, ready, yes, no) {
+      const el = $("#" + id);
+      el.textContent = ready ? yes : no;
+      el.classList.toggle("ready", Boolean(ready));
+      el.classList.toggle("not-ready", !ready);
+    }
+
+    function renderRtcClock() {
+      if (rtcDisplayEpoch === null) return;
+      const date = new Date(rtcDisplayEpoch);
+      const pad = (value) => String(value).padStart(2, "0");
+      const text = `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
+      $("#rtcTime").textContent = text;
+      $("#quickTime").textContent = text.slice(-8);
+    }
+
+    function setMotion(direction) {
+      if (!connected) return;
+      if (direction === "STOP") {
+        stopMotion();
+        return;
+      }
+      if (driveHeartbeat) clearInterval(driveHeartbeat);
+      const command = directionCommands[direction];
+      if (!command) return;
+      currentMotion = direction;
+      renderMotion();
+      
+      rawSend("V" + motorSpeed);
+      rawSend(command);
+      driveHeartbeat = setInterval(() => heartbeat(command), 120);
+    }
+
+    function updateMotionFromHeldButtons() {
+      const has = (direction) => heldMotionButtons.has(direction);
+      const forward = has("FORWARD");
+      const backward = has("BACKWARD");
+      const left = has("LEFT");
+      const right = has("RIGHT");
+      const vertical = forward === backward ? 0 : (forward ? 1 : -1);
+      const horizontal = left === right ? 0 : (left ? -1 : 1);
+
+      const combinations = {
+        "1,-1": "FORWARD_LEFT",
+        "1,1": "FORWARD_RIGHT",
+        "-1,-1": "BACKWARD_LEFT",
+        "-1,1": "BACKWARD_RIGHT",
+        "1,0": "FORWARD",
+        "-1,0": "BACKWARD",
+        "0,-1": "LEFT",
+        "0,1": "RIGHT"
+      };
+      const direction = combinations[`${vertical},${horizontal}`];
+
+      if (!direction) {
+        
+        stopMotion(heldMotionButtons.size > 0 ? false : true);
+        return;
+      }
+      setMotion(direction);
+    }
+
+    function stopMotion(clearHeldButtons = true) {
+      if (driveHeartbeat) clearInterval(driveHeartbeat);
+      driveHeartbeat = null;
+      if (clearHeldButtons) {
+        heldMotionButtons.clear();
+        document.querySelectorAll(".move-button.pressed").forEach((button) => {
+          button.classList.remove("pressed");
+        });
+      }
+      currentMotion = "STOP";
+      renderMotion();
+      if (connected) reliableSend("X");
+    }
+
+    function renderMotion() {
+      const label = directionNames[currentMotion] || "BERHENTI";
+      $("#motionLabel").textContent = label;
+      $("#motionState").classList.toggle("moving", currentMotion !== "STOP");
+    }
+
+    function updateSpeedControl() {
+      const slider = $("#motorSpeed");
+      slider.min = "0";
+      slider.max = String(settings.pwmMax);
+      $("#motorSpeedNumber").min = "0";
+      $("#motorSpeedNumber").max = String(settings.pwmMax);
+      motorSpeed = Math.max(0, Math.min(motorSpeed, settings.pwmMax));
+      slider.value = String(motorSpeed);
+      $("#motorSpeedNumber").value = String(motorSpeed);
+      $("#motorSpeedOutput").textContent = settings.pwmMax;
+
+      const pct = settings.pwmMax > 0
+        ? Math.max(0, Math.min(100, (motorSpeed / settings.pwmMax) * 100))
+        : 0;
+      slider.style.setProperty("--pwm-pct", `${pct.toFixed(1)}%`);
+
+      document.querySelectorAll(".pwm-preset-btn").forEach((btn) => {
+        const rawPreset = Number(btn.dataset.pwmPreset);
+        const targetVal = rawPreset === 255 ? settings.pwmMax : Math.min(rawPreset, settings.pwmMax);
+        btn.classList.toggle("active", motorSpeed === targetVal);
+      });
+    }
+
+    function updateSettingsOutputs() {
+      for (const id of ["maxPwm"]) {
+        $("#" + id + "Number").value = $("#" + id).value;
+      }
+    }
+
+    function bindSettingNumber(rangeId, min, max) {
+      const range = $("#" + rangeId);
+      const number = $("#" + rangeId + "Number");
+      range.addEventListener("input", updateSettingsOutputs);
+      number.addEventListener("input", () => {
+        if (number.value === "") return;
+        const value = Math.max(min, Math.min(Number(range.max) || max, Number(number.value)));
+        range.value = String(value);
+        number.value = range.value;
+      });
+    }
+
+    function renderStatus() {
+      const status = $("#connectionStatus");
+      status.textContent = connected ? "Online" : "Offline";
+      status.classList.toggle("online", connected);
+      status.classList.toggle("offline", !connected);
+    }
+
+    async function flushMotorSpeed() {
+      if (pwmCommandInFlight || !connected || pwmQueuedTarget === null) return;
+      pwmCommandInFlight = true;
+      while (connected && pwmQueuedTarget !== null) {
+        const target = pwmQueuedTarget;
+        pwmQueuedTarget = null;
+        if (target === pwmLastCommand) {
+          if (pwmQueuedTarget === null && target === motorSpeed) {
+            speedTouched = false;
+            updateSpeedControl();
+          }
+          continue;
+        }
+        const response = await sendCommand("V" + target);
+        if (response) {
+          pwmLastCommand = Number.isFinite(response.pwm) ? response.pwm : target;
+          if (pwmQueuedTarget === null && target === motorSpeed) {
+            motorSpeed = pwmLastCommand;
+            speedTouched = false;
+            updateSpeedControl();
+          }
+        }
+      }
+      pwmCommandInFlight = false;
+      if (connected && pwmQueuedTarget !== null) flushMotorSpeed();
+    }
+
+    function changeMotorSpeed(value) {
+      speedTouched = true;
+      motorSpeed = Math.max(0, Math.min(settings.pwmMax, Math.round(Number(value))));
+      pwmLastCommandAt = performance.now();
+      updateSpeedControl();
+      try { localStorage.setItem("robotEsp32Pwm", String(motorSpeed)); } catch {}
+      pwmQueuedTarget = motorSpeed;
+      clearTimeout(speedDebounce);
+      speedDebounce = setTimeout(flushMotorSpeed, wsReady ? 0 : 35);
+    }
+
+    $("#motorSpeed").addEventListener("input", (event) => changeMotorSpeed(event.target.value));
+    $("#motorSpeedNumber").addEventListener("input", (event) => {
+      if (event.target.value !== "") changeMotorSpeed(event.target.value);
+    });
+
+    document.querySelectorAll(".pwm-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rawVal = Number(btn.dataset.pwmPreset);
+        const target = rawVal === 255 ? settings.pwmMax : Math.min(rawVal, settings.pwmMax);
+        changeMotorSpeed(target);
+      });
+    });
+
+    $("#pwmMinus10").addEventListener("click", () => changeMotorSpeed(motorSpeed - 10));
+    $("#pwmPlus10").addEventListener("click", () => changeMotorSpeed(motorSpeed + 10));
+
+    const armSlider = $("#armSlider");
+    async function flushArmTarget() {
+      if (armCommandInFlight || !connected || armQueuedTarget === null) return;
+      armCommandInFlight = true;
+      while (connected && armQueuedTarget !== null) {
+        const target = armQueuedTarget;
+        armQueuedTarget = null;
+        if (target === armLastCommand) continue;
+        const response = await sendCommand("L" + target);
+        if (response) {
+          armLastCommand = target;
+          if (!armSliderDragging && armQueuedTarget === null) {
+            const confirmed = Number.isFinite(response.armTarget) ? response.armTarget : target;
+            renderServoUi(confirmed, gripDisplayAngle);
+          }
+        }
+      }
+      armCommandInFlight = false;
+      if (connected && armQueuedTarget !== null) flushArmTarget();
+    }
+
+    function sendArmSliderTarget(angle, immediate = false) {
+      const target = Math.max(armMinLimit, Math.min(armMaxLimit, Math.round(Number(angle))));
+      armLastCommandAt = performance.now();
+      armSlider.value = String(target);
+      renderServoUi(target, gripDisplayAngle);
+      armQueuedTarget = target;
+      clearTimeout(armCommandTimer);
+      if (immediate) flushArmTarget();
+      else armCommandTimer = setTimeout(flushArmTarget, wsReady ? 15 : 25);
+    }
+
+    armSlider.addEventListener("pointerdown", () => { armSliderDragging = true; });
+    armSlider.addEventListener("input", (event) => {
+      armSliderDragging = true;
+      sendArmSliderTarget(event.target.value);
+    });
+    armSlider.addEventListener("change", (event) => {
+      sendArmSliderTarget(event.target.value, true);
+      armSliderDragging = false;
+    });
+    armSlider.addEventListener("pointercancel", () => { armSliderDragging = false; });
+    window.addEventListener("blur", () => { armSliderDragging = false; });
+
+    
+    document.querySelectorAll(".move-button").forEach((button) => {
+      const direction = button.dataset.direction;
+
+      button.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        button.classList.add("pressed");
+
+        if (direction === "STOP") {
+          stopMotion();
+          return;
+        }
+
+        button.setPointerCapture(event.pointerId);
+        heldMotionButtons.add(direction);
+        updateMotionFromHeldButtons();
+      });
+
+      const release = () => {
+        const wasPressed = button.classList.contains("pressed");
+        button.classList.remove("pressed");
+        if (!wasPressed || direction === "STOP") return;
+
+        heldMotionButtons.delete(direction);
+        if (motionMode === "HOLD") updateMotionFromHeldButtons();
+      };
+
+      button.addEventListener("pointerup", release);
+      button.addEventListener("pointercancel", release);
+      button.addEventListener("lostpointercapture", release);
+    });
+
+    document.addEventListener("contextmenu", (event) => {
+      if (event.target.closest("button")) event.preventDefault();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopMotion();
+    });
+    window.addEventListener("blur", stopMotion);
+    window.addEventListener("pagehide", stopMotion);
+
+    const gripSlider = $("#gripSlider");
+    async function flushGripTarget() {
+      if (gripCommandInFlight || !connected || gripQueuedTarget === null) return;
+      gripCommandInFlight = true;
+      while (connected && gripQueuedTarget !== null) {
+        const target = gripQueuedTarget;
+        gripQueuedTarget = null;
+        if (target === gripLastCommand) continue;
+        const response = await sendCommand("G" + target);
+        if (response) {
+          gripLastCommand = target;
+          if (!gripSliderDragging && gripQueuedTarget === null) {
+            const confirmed = Number.isFinite(response.gripTargetDegrees) ? response.gripTargetDegrees : target;
+            renderServoUi(armDisplayAngle, confirmed);
+          }
+        }
+      }
+      gripCommandInFlight = false;
+      if (connected && gripQueuedTarget !== null) flushGripTarget();
+    }
+
+    function sendGripSliderTarget(angle, immediate = false) {
+      const target = Math.max(gripMinLimit, Math.min(gripMaxLimit, Math.round(Number(angle))));
+      gripLastCommandAt = performance.now();
+      gripSlider.value = String(target);
+      renderServoUi(armDisplayAngle, target);
+      gripQueuedTarget = target;
+      clearTimeout(gripCommandTimer);
+      if (immediate) flushGripTarget();
+      else gripCommandTimer = setTimeout(flushGripTarget, wsReady ? 15 : 25);
+    }
+
+    gripSlider.addEventListener("pointerdown", () => { gripSliderDragging = true; });
+    gripSlider.addEventListener("input", (event) => {
+      gripSliderDragging = true;
+      sendGripSliderTarget(event.target.value);
+    });
+    gripSlider.addEventListener("change", (event) => {
+      sendGripSliderTarget(event.target.value, true);
+      gripSliderDragging = false;
+    });
+    gripSlider.addEventListener("pointercancel", () => { gripSliderDragging = false; });
+    window.addEventListener("blur", () => { gripSliderDragging = false; });
+
+    $("#settingsButton").addEventListener("click", () => {
+      $("#maxPwm").value = String(settings.pwmMax);
+      updateSettingsOutputs();
+      $("#settingsMessage").textContent = "";
+      $("#settingsDialog").showModal();
+    });
+
+    $("#closeSettings").addEventListener("click", () => $("#settingsDialog").close());
+    bindSettingNumber("maxPwm", 0, firmwarePwmMax);
+
+    
+    document.querySelectorAll(
+      "#armMinInput, #armMaxInput, #armStartInput, #gripMinInput, #gripMaxInput, #gripStartInput"
+    ).forEach((input) => {
+      input.addEventListener("wheel", (event) => {
+        if (document.activeElement === input) event.preventDefault();
+      }, { passive: false });
+      input.addEventListener("input", () => {
+        const value = input.valueAsNumber;
+        const max = Number(input.max) || 180;
+        if (Number.isFinite(value) && value > max) input.value = String(max);
+      });
+    });
+
+    $("#resetSettings").addEventListener("click", () => {
+      $("#maxPwm").value = String(defaultSettings.pwmMax);
+      $("#armMinInput").value = "55";
+      $("#armMaxInput").value = "180";
+      $("#armStartInput").value = "130";
+      $("#gripMinInput").value = "20";
+      $("#gripMaxInput").value = "90";
+      $("#gripStartInput").value = "20";
+      updateSettingsOutputs();
+      $("#settingsMessage").textContent = "";
+    });
+
+    $("#applySettings").addEventListener("click", async () => {
+      if (currentMotion !== "STOP") {
+        $("#settingsMessage").textContent = "Berhentikan robot sebelum menerapkan pengaturan.";
+        return;
+      }
+
+      const next = {
+        pwmMax: Number($("#maxPwm").value)
+      };
+      const servoBounds = {
+        armMin: Number($("#armMinInput").value),
+        armMax: Number($("#armMaxInput").value),
+        armStart: Number($("#armStartInput").value),
+        gripMin: Number($("#gripMinInput").value),
+        gripMax: Number($("#gripMaxInput").value),
+        gripStart: Number($("#gripStartInput").value)
+      };
+      const validBounds = Object.values(servoBounds).every(Number.isInteger) &&
+        servoBounds.armMin >= 0 && servoBounds.armMax <= 180 &&
+        servoBounds.armMin < servoBounds.armMax &&
+        servoBounds.armStart >= servoBounds.armMin && servoBounds.armStart <= servoBounds.armMax &&
+        servoBounds.gripMin >= 0 && servoBounds.gripMax <= 180 &&
+        servoBounds.gripMin < servoBounds.gripMax &&
+        servoBounds.gripStart >= servoBounds.gripMin && servoBounds.gripStart <= servoBounds.gripMax;
+      if (!validBounds) {
+        $("#settingsMessage").textContent = "Batas lengan 0–180°, min lebih kecil dari max, dan posisi awal harus di dalam batas. Batas capit 0–180°.";
+        return;
+      }
+      if (next.pwmMax < 0 || next.pwmMax > firmwarePwmMax) {
+        $("#settingsMessage").textContent = `PWM maksimum harus 0–${firmwarePwmMax}, sesuai batas Arduino.`;
+        return;
+      }
+      settings = next;
+      const pwmWasChangedManually = speedTouched;
+      updateSpeedControl();
+      $("#settingsMessage").textContent = "Pengaturan diterapkan. Mengecek ESP32…";
+      await refreshStatus();
+      if (!connected) {
+        $("#settingsMessage").textContent = "ESP32 offline; batas servo belum diterapkan.";
+        return;
+      }
+      const boundsCommand = "B" + [servoBounds.armMin, servoBounds.armMax, servoBounds.armStart,
+        servoBounds.gripMin, servoBounds.gripMax, servoBounds.gripStart].join(",");
+      const boundsResult = await sendCommand(boundsCommand);
+      if (!boundsResult) {
+        $("#settingsMessage").textContent = "Gagal menerapkan batas servo ke ESP32.";
+        return;
+      }
+      await refreshStatus();
+      $("#settingsMessage").textContent = "Batas dan posisi awal servo tersimpan di ESP32.";
+      if (connected && pwmWasChangedManually) changeMotorSpeed(motorSpeed);
+    });
+
+    
+    function clampTurn(value) {
+      const n = Math.round(Number(value));
+      return Number.isFinite(n) ? Math.max(10, Math.min(100, n)) : 90;
+    }
+
+    function renderTurnInputs() {
+      for (const [side, value] of [["Left", turnPower.left], ["Right", turnPower.right]]) {
+        $("#turn" + side).value = String(value);
+        $("#turn" + side + "Number").value = String(value);
+        updateSliderFill($("#turn" + side));
+      }
+    }
+
+    for (const side of ["Left", "Right"]) {
+      const slider = $("#turn" + side);
+      const number = $("#turn" + side + "Number");
+      slider.addEventListener("input", () => { number.value = slider.value; updateSliderFill(slider); });
+      number.addEventListener("input", () => {
+        if (number.value === "") return;
+        slider.value = String(clampTurn(number.value));
+        updateSliderFill(slider);
+      });
+    }
+
+    $("#turnReset").addEventListener("click", () => {
+      turnPower = { left: 90, right: 90 };
+      renderTurnInputs();
+      $("#turnMessage").textContent = "Nilai bawaan 90%. Tekan Simpan belok untuk menerapkan.";
+    });
+
+    $("#turnApply").addEventListener("click", async () => {
+      const left = Number($("#turnLeftNumber").value);
+      const right = Number($("#turnRightNumber").value);
+      const message = $("#turnMessage");
+      if (![left, right].every((v) => Number.isInteger(v) && v >= 10 && v <= 100)) {
+        message.textContent = "Nilai belok harus bilangan bulat 10–100 %.";
+        return;
+      }
+      turnPower = { left, right };
+      turnSaved = true;
+      try { localStorage.setItem(TURN_KEY, JSON.stringify(turnPower)); } catch {}
+      renderTurnInputs();
+      if (!connected) {
+        turnSynced = false;
+        message.textContent = "Tersimpan di browser. ESP32 offline, akan dikirim otomatis saat tersambung.";
+        return;
+      }
+      message.textContent = "Tersimpan. Mengirim ke ESP32…";
+      const result = await sendCommand(`K${left},${right}`);
+      message.textContent = result
+        ? "Tersimpan di browser dan ESP32 (tidak perlu disetel ulang saat dibuka lagi)."
+        : "Tersimpan di browser, tapi gagal dikirim ke ESP32.";
+    });
+    renderTurnInputs();
+
+    $("#gripHoldToggle").addEventListener("click", async () => {
+      if (!connected) return;
+      const next = !gripHold;
+      const result = await sendCommand(next ? "H1" : "H0");
+      if (result) applyGripHoldUi(next);
+    });
+
+    $("#reconnectButton").addEventListener("click", refreshStatus);
+    $("#statusButton").addEventListener("click", () => {
+      $("#statusDialog").showModal();
+      requestAnimationFrame(drawObjectTemperatureChart);
+    });
+    $("#closeStatus").addEventListener("click", () => $("#statusDialog").close());
+    $("#syncRtc").addEventListener("click", async () => {
+      const result = await sendCommand("T");
+      if (result) {
+        $("#ntpStatus").textContent = "Permintaan sync dikirim…";
+        setTimeout(() => {
+          if (!document.hidden) refreshStatus();
+        }, 1600);
+      }
+    });
+
+    
+
+
+    function isFullscreenActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function updateFullscreenUi() {
+      const active = isFullscreenActive() || document.body.classList.contains("force-landscape");
+      const topBtn = $("#fullscreenBtn");
+      const topIcon = $("#fullscreenIcon");
+      if (topBtn && topIcon) {
+        topBtn.classList.toggle("is-fullscreen", active);
+        topBtn.setAttribute("aria-label", active ? "Keluar layar penuh" : "Layar penuh");
+        topBtn.title = active ? "Keluar layar penuh" : "Layar penuh";
+        topIcon.innerHTML = active
+          ? '<path d="M4 14h6v6m10-10h-6V4m0 6 7-7M3 21l7-7"/>'
+          : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+      }
+    }
+
+    async function requestAppFullscreen() {
+      const rootEl = document.documentElement;
+      if (isFullscreenActive()) return true;
+      try {
+        if (rootEl.requestFullscreen) {
+          await rootEl.requestFullscreen();
+          return true;
+        }
+        if (rootEl.webkitRequestFullscreen) {
+          rootEl.webkitRequestFullscreen();
+          return true;
+        }
+      } catch {
+        return false;
+      }
+      return false;
+    }
+
+    async function exitAppFullscreen() {
+      try {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch {}
+    }
+
+    async function enterLandscapeAndFullscreen() {
+      const hint = $("#rotateHint");
+      await requestAppFullscreen();
+
+      let locked = false;
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+          locked = true;
+        }
+      } catch {
+        locked = false;
+      }
+
+      if (!locked && window.innerHeight > window.innerWidth) {
+        document.body.classList.add("force-landscape");
+      }
+
+      updateFullscreenUi();
+      if (hint) {
+        hint.textContent = locked
+          ? "Mode layar penuh & landscape aktif."
+          : "Mode landscape layar penuh aktif.";
+      }
+    }
+
+    async function enableForceLandscape() {
+      await requestAppFullscreen();
+      document.body.classList.add("force-landscape");
+      updateFullscreenUi();
+    }
+
+    async function toggleFullscreen() {
+      if (isFullscreenActive() || document.body.classList.contains("force-landscape")) {
+        document.body.classList.remove("force-landscape");
+        if (isFullscreenActive()) {
+          await exitAppFullscreen();
+        }
+        try {
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        } catch {}
+      } else {
+        await requestAppFullscreen();
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch {
+          if (window.innerHeight > window.innerWidth) {
+            document.body.classList.add("force-landscape");
+          }
+        }
+      }
+      updateFullscreenUi();
+    }
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > window.innerHeight && document.body.classList.contains("force-landscape")) {
+        document.body.classList.remove("force-landscape");
+        updateFullscreenUi();
+      }
+    });
+
+    $("#enterLandscapeBtn").addEventListener("click", enterLandscapeAndFullscreen);
+    $("#forceLandscapeBtn").addEventListener("click", enableForceLandscape);
+    $("#fullscreenBtn").addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", updateFullscreenUi);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenUi);
+
+    function renderMode() {
+      const b = $("#modeToggle");
+      b.textContent = motionMode === "LATCH" ? "KUNCI" : "TAHAN";
+      b.classList.toggle("latch", motionMode === "LATCH");
+      b.title = motionMode === "LATCH"
+        ? "Mode KUNCI: sentuh sekali, robot jalan terus sampai STOP"
+        : "Mode TAHAN: robot jalan selama tombol ditekan";
+    }
+    $("#modeToggle").addEventListener("click", () => {
+      if (currentMotion !== "STOP") stopMotion();
+      motionMode = motionMode === "LATCH" ? "HOLD" : "LATCH";
+      renderMode();
+    });
+    renderMode();
+
+    document.querySelectorAll(".srv-step").forEach((btn) => {
+      const isArm = btn.dataset.step === "arm";
+      const slider = isArm ? armSlider : gripSlider;
+      const send = isArm ? sendArmSliderTarget : sendGripSliderTarget;
+      let hold = null, rep = null;
+      const step = () => send(Number(slider.value) + Number(btn.dataset.delta));
+      const end = () => { clearTimeout(hold); clearInterval(rep); };
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        step();
+        hold = setTimeout(() => { rep = setInterval(step, 90); }, 380);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, end));
+    });
+    updateSliderFill(armSlider);
+    updateSliderFill(gripSlider);
+
+    renderStatus();
+    renderMotion();
+    updateSpeedControl();
+    updateFullscreenUi();
+    $("#ambientTemperature").textContent = "Menunggu data";
+    $("#objectTemperature").textContent = "Menunggu data";
+    refreshStatus();
+    setInterval(() => {
+      if (!document.hidden) refreshStatus();
+    }, 1000);
+    setInterval(() => {
+      if (rtcDisplayEpoch !== null) {
+        rtcDisplayEpoch += 1000;
+        renderRtcClock();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
